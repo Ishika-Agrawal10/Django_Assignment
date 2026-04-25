@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Signup | Django Blog{% endblock %}
+{% block content %}
+<section class="container auth-shell">
+  <div class="auth-card">
+    <div class="auth-panel">
+      <span class="eyebrow">Join the blog</span>
+      <h1 class="section-title mb-2">Signup</h1>
+      <p class="text-muted">Create an account to publish posts and interact with the discussion.</p>
+    </div>
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="mb-3">{{ form.username.label_tag }}{{ form.username }}</div>
+      <div class="mb-3">{{ form.email.label_tag }}{{ form.email }}</div>
+      <div class="mb-3">{{ form.password1.label_tag }}{{ form.password1 }}</div>
+      <div class="mb-3">{{ form.password2.label_tag }}{{ form.password2 }}</div>
+      {% if form.errors %}
+        <div class="alert alert-danger">Please correct the highlighted fields.</div>
+      {% endif %}
+      <button class="btn btn-primary btn-lg rounded-pill px-4 w-100" type="submit">Create Account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

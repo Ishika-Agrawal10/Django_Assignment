@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Home | Django Blog{% endblock %}
+{% block content %}
+<section class="hero-section container">
+  <div class="hero-card">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-7">
+        <span class="eyebrow">Editorial blog interface</span>
+        <h1 class="display-4 fw-bold hero-title">A modern Django blog front end that feels calm, readable, and fast.</h1>
+        <p class="hero-copy">Bootstrap layout, responsive cards, conditional navigation, dark mode, and post management screens designed for a clean publishing experience.</p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if user.is_authenticated %}
+            <a class="btn btn-primary btn-lg rounded-pill px-4" href="{% url 'post-create' %}">Create Post</a>
+          {% else %}
+            <a class="btn btn-primary btn-lg rounded-pill px-4" href="{% url 'signup' %}">Get Started</a>
+            <a class="btn btn-outline-light btn-lg rounded-pill px-4" href="{% url 'login' %}">Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-panel">
+          <div class="hero-panel-badge">Responsive UI</div>
+          <h2 class="h3 fw-semibold mt-3">Built for clarity</h2>
+          <p class="mb-0 text-muted">Rounded cards, soft shadows, and careful spacing help the posts breathe on every screen size.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-5">
+  <div class="section-header d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+    <div>
+      <span class="eyebrow">Latest posts</span>
+      <h2 class="section-title mb-0">Stories that are easy to scan</h2>
+    </div>
+    <p class="text-muted mb-0">Read more opens the full post detail layout with author, date, likes, and comments.</p>
+  </div>
+
+  <div class="row g-4">
+    {% for post in page_obj %}
+      <div class="col-md-6 col-xl-4">
+        <article class="post-card h-100">
+          <a class="post-image-wrap" href="{% url 'post-detail' post.slug %}">
+            {% if post.image %}
+              <img src="{{ post.image.url }}" class="post-image" alt="{{ post.title }}">
+            {% else %}
+              <div class="post-image placeholder-image">{{ post.title|slice:":1" }}</div>
+            {% endif %}
+          </a>
+          <div class="post-card-body">
+            <div class="meta-row mb-2">
+              <span>{{ post.created_at|default:post.created_at }}</span>
+              <span>•</span>
+              <span>{{ post.author.username|default:post.author }}</span>
+            </div>
+            <h3 class="h5 fw-bold">{{ post.title }}</h3>
+            <p class="text-muted mb-4">{{ post.excerpt|default:post.content|truncatechars:160 }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <a class="btn btn-outline-primary rounded-pill" href="{% url 'post-detail' post.slug %}">Read More</a>
+              <span class="like-chip"><i class="bi bi-chat-dots"></i> {{ post.comment_total|default:0 }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <h3 class="h4">No posts yet</h3>
+          <p class="text-muted mb-0">Create the first post to populate the blog feed.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-5" aria-label="Blog pagination">
+      <ul class="pagination justify-content-center flex-wrap gap-2">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}
